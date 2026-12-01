@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لا تلمسني</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#0b0b0f;
+            font-family:system-ui,sans-serif;color:#eee;
+            user-select:none;-webkit-user-select:none;touch-action:none}
+  #hud{position:fixed;top:0;inset-inline:0;padding:14px;text-align:center;
+       font-size:20px;background:linear-gradient(#0b0b0f,#0b0b0f00)}
+  #p{position:fixed;width:110px;height:110px;border-radius:18px;
+     background:#fff;transition:transform .09s linear}
+  #end{position:fixed;inset:0;display:none;place-content:center;text-align:center;
+       background:#0b0b0fee;padding:24px}
+  button{font:inherit;padding:14px 22px;border:0;border-radius:14px;
+         background:#fff;color:#111;margin-top:18px}
+</style>
+
+<div id="hud">اللمسات: <b id="s">0</b> / 7</div>
+<div id="p"></div>
+
+<div id="end">
+  <div>
+    <h2 id="msg" style="font-size:26px;margin:0 0 8px"></h2>
+    <p id="sub" style="opacity:.7;margin:0"></p>
+    <button onclick="بدء()">مرة ثانية</button>
+  </div>
+</div>
+
+<script>
+const p = document.getElementById('p');
+const hud = document.getElementById('s');
+const end = document.getElementById('end');
+let س = 0, هربات = 0, يلعب = false;
+
+function عشوائي(حد){ return Math.random() * حد; }
+
+function اهرب(){
+  // ما يهرب لآخر الشاشة دائمًا، ولا يترك إصبعك يلحقه
+  const و = innerWidth - 120, ط = innerHeight - 120;
+  let x, y, محاولات = 0;
+  do { x = عشوائي(و); y = عشوائي(ط); محاولات++; }
+  while (قريب(x, y) && محاولات < 12);
+  p.style.transform = `translate(${x}px,${y}px)`;
+}
+
+function قريب(x, y){
+  const r = p.getBoundingClientRect();
+  return Math.hypot(x - r.left, y - r.top) < 90;
+}
+
+function لمست(){
+  if (!يلعب) return;
+  س++; hud.textContent = س;
+  if (س >= 7) انتهى();
+  else اهرب();
+}
+
+function انتهى(){
+  يلعب = false;
+  document.getElementById('msg').textContent = "خلصت، برافو 🙃";
+  document.getElementById('sub').textContent = `هربت منك ${هربات} مرة قبل أن تلمسه`;
+  end.style.display = "grid";
+}
+
+function بدء(){
+  س = هربات = 0; hud.textContent = 0;
+  end.style.display = "none";
+  يلعب = true;
+  اهرب();
+}
+
+// يحسب الهربات: كل مرة يبتعد فيها المربع عن إصبعك دون لمس
+let _اهرب = اهرب;
+اهرب = function(){ if (يلعب) هربات++; _اهرب(); };
+
+p.addEventListener('touchstart', e => { e.preventDefault(); لمست(); }, {passive:false});
+p.addEventListener('mousedown', لمست);
+
+بدء();
+</script>
+</html>
